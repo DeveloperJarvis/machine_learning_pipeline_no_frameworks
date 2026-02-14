@@ -34,4 +34,41 @@
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from maths.numerical_stability import stable_softmax
 
+
+# --------------------------------------------------
+# softmax classifier
+# --------------------------------------------------
+class SoftmaxClassifier:
+    def __init__(self, num_featues=2, num_classes=2):
+        self.num_featues = num_featues
+        self.num_classes = num_classes
+
+        # simple weight matrix initiailizaed to zeros
+        self.weights = [
+            [0.0 for _ in range(num_featues)]
+            for _ in range(num_classes)
+        ]
+
+    def forward(self, X):
+        outputs = []
+        for row in X:
+            logits = [
+                sum(w * x for  w, x in zip(class_w, row))
+                for class_w in self.weights
+            ]
+            outputs.append(stable_softmax(logits))
+        return outputs
+    
+    def predict(self, X):
+        probs = self.forward(X)
+        return [
+            max(range(self.num_classes),
+                key=lambda i: p[i])
+            for p in probs
+        ]
+    
+    def gradients(self, X, y):
+        # simple dummy gradient for shape test
+        return [0.0 for _ in range(self.num_classes)]

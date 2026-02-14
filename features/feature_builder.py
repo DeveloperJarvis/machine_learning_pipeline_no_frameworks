@@ -30,8 +30,27 @@
 # --------------------------------------------------
 # feature_builder MODULE
 # --------------------------------------------------
-
+"""
+Feature builder orchestrates feature transformation
+"""
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
 
+
+# --------------------------------------------------
+# feature builder
+# --------------------------------------------------
+class FeatureBuilder:
+    def __init__(self, transformers=None):
+        self.transformers = transformers or []
+    
+    def fit_transform(self, X):
+        for t in self.transformers:
+            X = t.fit_transform(X)
+        return X
+    
+    def transform(self, X):
+        for t in self.transformers:
+            X = t.transform(X)
+        return X

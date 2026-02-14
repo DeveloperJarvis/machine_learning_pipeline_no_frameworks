@@ -34,4 +34,10 @@
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from maths.numerical_stability import stable_softmax
 
+
+def test_softmax_no_overflow():
+    z = [1000, 1001]
+    probs = stable_softmax(z)
+    assert abs(sum(probs) - 1.0) < 1e-6

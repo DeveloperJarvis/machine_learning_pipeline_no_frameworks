@@ -34,4 +34,10 @@
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from models.regression.linear_regression import LinearRegression
 
+
+def test_regression_forward():
+    model = LinearRegression(weights=[1.0, 2.0])
+    y = model.predict([[1, 3]])
+    assert y[0] == 7

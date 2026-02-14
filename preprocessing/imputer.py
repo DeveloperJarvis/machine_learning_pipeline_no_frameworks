@@ -35,3 +35,38 @@
 # imports
 # --------------------------------------------------
 
+
+# --------------------------------------------------
+# imputer
+# --------------------------------------------------
+class Imputer:
+    def __init__(self):
+        self.means = None
+
+    def fit_transform(self, X):
+        # Compute column means ignoring None
+        num_cols = len(X[0])
+        self.means = []
+
+        for col in range(num_cols):
+            values = [
+                row[col]
+                for row in X
+                if row[col] is not None
+            ]
+            mean_val = (sum(values) / len(values)
+                        if values else 0.0)
+            self.means.append(mean_val)
+        
+        # Replace None with mean
+        X_out = []
+        for row in X:
+            new_row = []
+            for i, val in enumerate(row):
+                if val is None:
+                    new_row.append(self.means[i])
+                else:
+                    new_row.append(val)
+            X_out.append(new_row)
+        
+        return X_out

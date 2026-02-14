@@ -34,4 +34,22 @@
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from training.trainer import Trainer
+from models.classification.logistic_regression import LogisticRegression
+from losses.binary_cross_entropy import BinaryCrossEntropy
+from optimizers.gradient_descent import GradientDescent
+from features.bias import add_bias
 
+
+def test_classfication_pipeline_runs():
+    X = [[0], [1]]
+    y = [0, 1]
+    X = add_bias(X)
+
+    model = LogisticRegression(weights=[0.0, 0.0])
+    trainer = Trainer(model, BinaryCrossEntropy(),
+                      GradientDescent(0.1))
+    trainer.train(X, y, epochs=10)
+
+    preds = model.predict(X)
+    assert len(preds) == 2

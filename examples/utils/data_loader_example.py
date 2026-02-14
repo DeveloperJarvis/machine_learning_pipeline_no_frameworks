@@ -30,8 +30,36 @@
 # --------------------------------------------------
 # data_loader_example MODULE
 # --------------------------------------------------
-
+"""
+Simple hand-written loader (no pandas, no numpy)
+"""
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+import os
 
+
+def load_csv(path, delimiter=","):
+    X = []
+    y = []
+
+    with open(path, "r", encoding="utf-8") as f:
+        lines = f.readlines()
+    
+    for line in lines[1:]:
+        parts = (line.strip().split(delimiter) 
+        if delimiter in line else [line.strip()])
+        *features, target = parts
+        X.append([float(x) for x in features])
+        y.append(float(target))
+    
+    return X, y
+
+
+# Example usage
+if __name__ == "__main__":
+    UTILS_DIR = os.path.dirname(__file__)
+    file_path = os.path.join(UTILS_DIR, "toy_data.csv")
+    X, y = load_csv(path=file_path)
+    print("X:", X)
+    print("y:", y)

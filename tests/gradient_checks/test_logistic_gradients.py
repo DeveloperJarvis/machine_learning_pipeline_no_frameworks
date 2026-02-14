@@ -34,4 +34,30 @@
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+import math
+from models.classification.logistic_regression import LogisticRegression
 
+
+def numerical_grad(model, X, y, eps=1e-5):
+    grads = []
+    for i in range(len(model.weights)):
+        orig = model.weights[i]
+        model.weights[i] = orig + eps
+        l1 = model.loss(X, y)
+        model.weights[i] = orig - eps
+        l2 = model.loss(X, y)
+        grads.append((l1 -l2) / (2 * eps))
+        model.weights[i] = orig
+    return grads
+
+
+def test_logistic_gradient_close():
+    X = [[1, 0], [1, 1]]
+    y = [0, 1]
+
+    model = LogisticRegression(weights=[0.1, -0.2])
+    analytic = model.gradients(X, y)
+    numeric = numerical_grad(model, X, y)
+
+    for a, n in zip(analytic, numeric):
+        assert math.isclose(a, n, rel_tol=1e-4)

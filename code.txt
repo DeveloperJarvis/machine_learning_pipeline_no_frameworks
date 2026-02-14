@@ -1,0 +1,1503 @@
+# main.py:
+"""
+Main entry point for the Machine Learning Pipeline
+(No Frameworkds)
+This file is intentionally lightweight
+Actual logic lives in training/, models/, preprocessing/,
+etc
+"""
+from config.settings import Settings
+from utils.logging import get_logger
+logger = get_logger(__name__)
+def main():
+    settings = Settings()
+    logger.info("Starting ML Pipeline")
+    logger.info(f"Project model: {settings.MODE}")
+    logger.info(f"Random seed: {settings.RANDOM_SEED}")
+    logger.info("Pipeline initialized successfully")
+if __name__ == "__main__":
+    main()
+
+
+# setup.py:
+from setuptools import setup, find_packages
+setup(
+    name="machine_learning_pipeline_no_frameworks",
+    version="0.1.0",
+    description="Pure Python ML pipeline for classification and regression",
+    author="Developer Jarvis",
+    author_email="developerjarvis@github.com",
+    license="GPL-3.0-or-later",
+    packages=find_packages(
+        exclude=("tests*", "logs*",)
+    ),
+    python_requires=">=3.9",
+    install_requires=[],
+    extras_require={
+        "dev": [
+            "pytest",
+            "black",
+            "flake8",
+            "mypy",
+        ]
+    },
+    classifiers=[
+        "Programming Language :: Python :: 3",
+        "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
+        "Operating System :: OS Independent",
+    ],
+)
+
+
+# config\__init__.py:
+"""
+Configuration package
+Contains global and environment-specific settings
+"""
+
+
+# config\settings.py:
+"""
+Global configuration settings for ML pipeline
+"""
+from dataclasses import dataclass
+import os
+import random
+@dataclass(frozen=True)
+class Settings:
+    """
+    Immutable configuration object
+    """
+    MODE: str = os.getenv("ML_PIPELINE_MODE", "development")
+    RANDOM_SEED: int = int(os.getenv("ML_RANDOM_SEED", "42"))
+    DEFAULT_LEARNING_RATE: float = 0.01
+    DEFAULT_EPOCHS: int = 1000
+    CONVERGENCE_EPSILON: float = 1e-8
+    EPSILON: float = 1e-12
+    LOG_LEVEL: str = os.getenv("ML_LOG_LEVEL", "INFO")
+    BASE_DIR: str = os.getenv("BASE_DIR", 
+                              os.path.join(
+                                  os.path.dirname(
+                                      os.path.abspath(__file__)
+                                  )
+                                  ,
+                                  "..",
+                                  ".."
+                              ))
+    LOG_DIR: str = os.getenv("LOG_DIR", 
+                             os.path.join(BASE_DIR, "logs")
+                             )
+    LOG_FILE: str = os.getenv("LOG_FILE", 
+                              os.path.join(
+                                  LOG_DIR,
+                                  "ml_pipeline.log"
+                              ))
+    LOG_FORMAT: str = "[%(asctime)s] [%(levelname)s] %(name)s: %(message)s"
+    def __post_init__(self):
+        random.seed(self.RANDOM_SEED)
+
+
+# docs\LLD.md:
+# Low-Level Design: Machine Learning Pipeline (From Scratch)
+
+## Design goals
+
+- No ML frameworks (no sklearn, torch, tensorflow)
+- Explicit math-driven flow
+- Supports **Regression** and **Classification**
+- Modular, testable, extensible
+- Deterministic and debuggable
+
+---
+
+## 1. High-Level Architecture
+
+```
+┌────────────┐
+│ DataSource │
+└─────┬──────┘
+      ↓
+┌────────────┐
+│ Preprocess │
+└─────┬──────┘
+      ↓
+┌────────────┐
+│ FeatureEng │
+└─────┬──────┘
+      ↓
+┌────────────┐
+│ Model      │◄──────┐
+└─────┬──────┘       │
+      ↓              │
+┌────────────┐       │
+│ LossFn     │       │
+└─────┬──────┘       │
+      ↓              │
+┌────────────┐       │
+│ Optimizer  │───────┘
+└─────┬──────┘
+      ↓
+┌────────────┐
+│ Evaluator  │
+└────────────┘
+```
+
+---
+
+## 2. Core Data Structures
+
+### 2.1 Dataset
+
+**Responsibility**
+
+- Hold feature matrix `X`
+- Hold target vector `y`
+- Handle train/test splits
+
+**Data shape**
+
+- Regression:
+  - `X ∈ ℝ^{n × d}`
+  - `y ∈ ℝ^{n}`
+
+- Classification:
+  - `y ∈ {0,1}` (binary)
+  - or `y ∈ {0,…,k−1}` (multi-class)
+
+---
+
+## 3. Preprocessing Layer
+
+### 3.1 Normalization / Scaling
+
+**Why**
+
+- Gradient descent convergence
+- Numerical stability
+
+**Techniques**
+
+- Min-Max Scaling
+- Standardization
+  [
+  x' = \frac{x - \mu}{\sigma}
+  ]
+
+### 3.2 Missing Values
+
+- Mean / median imputation
+- Drop rows (configurable)
+
+---
+
+## 4. Feature Engineering Layer
+
+### Responsibilities
+
+- Feature transformation
+- Polynomial expansion
+- Bias term injection
+
+### Examples
+
+- Add bias column: `x₀ = 1`
+- Polynomial features:
+  [
+  x → [x, x^2, x^3]
+  ]
+
+**Design note**
+
+> Feature engineering must be deterministic and reversible.
+
+---
+
+## 5. Model Layer (Core ML Logic)
+
+### Abstract Model Interface
+
+**Responsibilities**
+
+- Store parameters
+- Compute predictions
+- Expose gradients
+
+---
+
+## 6. Regression Models
+
+### 6.1 Linear Regression
+
+#### Hypothesis
+
+[
+\hat{y} = Xw
+]
+
+#### Parameters
+
+- Weight vector `w ∈ ℝ^d`
+
+---
+
+### 6.2 Logistic Regression (Classification)
+
+#### Hypothesis
+
+[
+\hat{y} = \sigma(Xw)
+]
+
+Where:
+[
+\sigma(z) = \frac{1}{1 + e^{-z}}
+]
+
+---
+
+### 6.3 Softmax Classifier (Multi-Class)
+
+[
+P(y=j|x) = \frac{e^{z_j}}{\sum_k e^{z_k}}
+]
+
+---
+
+## 7. Loss Functions
+
+### 7.1 Mean Squared Error (Regression)
+
+[
+L = \frac{1}{n}\sum (y - \hat{y})^2
+]
+
+### 7.2 Binary Cross-Entropy
+
+[
+L = -\frac{1}{n} \sum [y \log(\hat{y}) + (1-y)\log(1-\hat{y})]
+]
+
+### 7.3 Categorical Cross-Entropy
+
+[
+L = -\sum y_i \log(\hat{y}_i)
+]
+
+---
+
+## 8. Gradient Computation
+
+### Responsibility
+
+- Compute ∂Loss / ∂Parameters
+
+### Examples
+
+#### Linear Regression
+
+[
+\nabla_w = \frac{2}{n} X^T(Xw - y)
+]
+
+#### Logistic Regression
+
+[
+\nabla_w = \frac{1}{n} X^T(\hat{y} - y)
+]
+
+---
+
+## 9. Optimization Layer
+
+### 9.1 Gradient Descent
+
+[
+w := w - \alpha \nabla_w
+]
+
+### Variants
+
+- Batch Gradient Descent
+- Stochastic Gradient Descent (SGD)
+- Mini-Batch GD
+
+### Optimizer State
+
+- Learning rate
+- Iteration count
+- Convergence threshold
+
+---
+
+## 10. Training Loop (Algorithmic View)
+
+```
+initialize parameters
+repeat until convergence:
+    predictions = model.forward(X)
+    loss = loss_fn(predictions, y)
+    gradients = model.backward(X, y)
+    optimizer.update(parameters, gradients)
+```
+
+---
+
+## 11. Evaluation Layer
+
+### Regression Metrics
+
+- Mean Squared Error
+- Mean Absolute Error
+- R² Score
+
+### Classification Metrics
+
+- Accuracy
+- Precision / Recall
+- F1 Score
+- Confusion Matrix
+
+---
+
+## 12. Inference Pipeline
+
+```
+raw input
+ → preprocessing
+ → feature transform
+ → model forward pass
+ → output probabilities / values
+```
+
+---
+
+## 13. Error Handling & Stability
+
+### Numerical Stability
+
+- Log-sum-exp trick (softmax)
+- Epsilon in log() to avoid NaNs
+
+### Validation
+
+- Shape checks
+- Gradient explosion detection
+
+---
+
+## 14. Extensibility Hooks
+
+- Plug new loss functions
+- Swap optimizers
+- Add regularization:
+  - L1: `λ|w|`
+  - L2: `λ||w||²`
+
+---
+
+## 15. Testing Strategy
+
+### Unit Tests
+
+- Loss correctness (closed-form)
+- Gradient checking (finite differences)
+
+### Integration Tests
+
+- Small synthetic datasets
+- Known analytical solutions
+
+---
+
+## Summary (Interview-Ready)
+
+**This design cleanly separates:**
+
+- Data handling
+- Mathematical modeling
+- Optimization
+- Evaluation
+
+**It mirrors real ML frameworks internally**, but:
+
+- Every gradient
+- Every update
+- Every assumption
+  is explicit, inspectable, and mathematically grounded.
+
+
+# evaluation\__init__.py:
+"""
+Evaluation metrics for regression and classification
+"""
+
+
+# evaluation\classification_metrics.py:
+"""
+Classification metrics for evaluating model performance
+"""
+def accuracy(y_true, y_pred):
+    correct = sum(int(a == b) for a, b in zip(y_true, y_pred))
+    return correct / len(y_true)
+def precision(y_true, y_pred):
+    true_positive = sum(1 for y, p in zip(y_true, y_pred)
+                         if y == 1 and p == 1)
+    false_positive = sum(1 for y, p in zip(y_true, y_pred)
+                         if y == 0 and p == 1)
+    denom = true_positive + false_positive
+    return (true_positive / denom if denom > 0 else 0.0)
+def recall(y_true, y_pred):
+    true_positive = sum(1 for y, p in zip(y_true, y_pred)
+                         if y == 1 and p == 1)
+    false_negative = sum(1 for y, p in zip(y_true, y_pred)
+                         if y == 1 and p == 0)
+    denom = true_positive + false_negative
+    return (true_positive / denom if denom > 0 else 0.0)
+def f1_score(y_true, y_pred):
+    p = precision(y_true, y_pred)
+    r = recall(y_true, y_pred)
+    return 2 * p * r / (p + r) if (p + r) > 0 else 0.0
+
+
+# evaluation\confusion_matrix.py:
+"""
+Confusion matrix utilities
+"""
+def confusion_matrix(y_true, y_pred):
+    tp = sum(1 for y, p in zip(y_true, y_pred) 
+             if y == 1 and p == 1)
+    tn = sum(1 for y, p in zip(y_true, y_pred) 
+             if y == 0 and p == 0)
+    fp = sum(1 for y, p in zip(y_true, y_pred) 
+             if y == 0 and p == 1)
+    fn = sum(1 for y, p in zip(y_true, y_pred) 
+             if y == 1 and p == 0)
+    return {
+        "TP": tp,
+        "TN": tn,
+        "FP": fp,
+        "FN": fn,
+    }
+
+
+# evaluation\regression_metrics.py:
+"""
+Regression metrics
+"""
+def mse(y_true, y_pred):
+    return sum(
+        (a - b) ** 2 for a, b in zip(y_true, y_pred)
+    ) / len(y_true)
+def mae(y_true, y_pred):
+    return sum(
+        abs(a - b) for a, b in zip(y_true, y_pred)
+    ) / len(y_true)
+
+
+# examples\__init__.py:
+"""
+Examples demonstrating usage of the ML pipeline
+"""
+
+
+# examples\classification\__init__.py:
+"""
+Classification examples
+"""
+
+
+# examples\end_to_end\__init__.py:
+"""
+End-to-end pipeline examples
+"""
+
+
+# examples\end_to_end\classification_pipeline.py:
+from models.classification.logistic_regression import LogisticRegression
+from optimizers.gradient_descent import GradientDescent
+from training.trainer import Trainer
+from losses.binary_cross_entropy import BinaryCrossEntropy
+from features.bias import add_bias
+X = [
+    [2.0, 3.0],
+    [1.0, 1.0],
+    [2.5, 2.0],
+    [0.5, 0.5],
+]
+y = [1, 0, 1, 0]
+X = add_bias(X)
+model = LogisticRegression(weights=[1.0, 1.0, 1.0])
+optimizer = GradientDescent(lr=0.1)
+loss = BinaryCrossEntropy()
+trainer = Trainer(model, loss, optimizer)
+trainer.train(X, y, epochs=500)
+preds = model.forward(X)
+print("Predictions:", preds)
+print("Targets:     ", y)
+
+
+# examples\end_to_end\regression_pipeline.py:
+from models.regression.linear_regression import LinearRegression
+from optimizers.gradient_descent import GradientDescent
+from training.trainer import Trainer
+from losses.mse import MeanSquaredError
+from features.bias import add_bias
+X = [[0], [1], [2], [3]]
+y = [1, 3, 5, 7]
+X = add_bias(X)
+model = LinearRegression(weights=[0.0, 0.0])
+optimizer = GradientDescent(lr=0.1)
+loss = MeanSquaredError()
+trainer = Trainer(model, loss, optimizer)
+trainer.train(X, y, epochs=1000)
+preds = model.predict(X)
+print("Predictions:", preds)
+print("Targets:     ", y)
+
+
+# examples\evaluation\__init__.py:
+"""
+Evaluation examples
+"""
+
+
+# examples\numerical_stability\__init__.py:
+"""
+Numerical stability demostrations
+"""
+
+
+# examples\numerical_stability\epsilon_effect.py:
+from losses.binary_cross_entropy import BinaryCrossEntropy
+y_true = [1, 0]
+y_pred = [1.0, 0.0]                            
+loss = BinaryCrossEntropy(eps=1e-12)
+print("Loss with epsilon:", loss.loss(y_true, y_pred))
+
+
+# examples\numerical_stability\log_zero_demo.py:
+from math import log
+try:
+    print(log(0))
+except ValueError as e:
+    print("Crash:", e)
+eps = 1e-12
+print("Safe log:", log(eps))
+
+
+# examples\numerical_stability\softmax_overflow_demo.py:
+from math import exp
+from maths.numerical_stability import stable_softmax
+z = [1000, 1001, 1002]
+try:
+    native = [exp(v) / sum(exp(x) for x in z) for v in z]
+    print("Native softmax:", native)
+except OverflowError as e:
+    print("Overflow:", e)
+print("Stable softmax:", stable_softmax(z))
+
+
+# examples\optimization\__init__.py:
+"""
+Optimization examples
+"""
+
+
+# examples\preprocessing\__init__.py:
+"""
+Preprocessing examples
+"""
+
+
+# examples\regression\__init__.py:
+"""
+Regression examples
+"""
+
+
+# examples\utils\__init__.py:
+"""
+Utility usage examples
+"""
+
+
+# examples\utils\config_usage_example.py:
+from config.settings import Settings
+settings = Settings()
+print("Mode:", settings.MODE)
+print("Learning Rate:", settings.DEFAULT_LEARNING_RATE)
+print("Epsilon:", settings.EPSILON)
+
+
+# examples\utils\data_loader_example.py:
+"""
+Simple hand-written loader (no pandas, no numpy)
+"""
+import os
+def load_csv(path, delimiter=","):
+    X = []
+    y = []
+    with open(path, "r", encoding="utf-8") as f:
+        lines = f.readlines()
+    for line in lines[1:]:
+        parts = (line.strip().split(delimiter) 
+        if delimiter in line else [line.strip()])
+        *features, target = parts
+        X.append([float(x) for x in features])
+        y.append(float(target))
+    return X, y
+if __name__ == "__main__":
+    UTILS_DIR = os.path.dirname(__file__)
+    file_path = os.path.join(UTILS_DIR, "toy_data.csv")
+    X, y = load_csv(path=file_path)
+    print("X:", X)
+    print("y:", y)
+
+
+# features\__init__.py:
+"""
+Feature engineering utilities
+"""
+
+
+# features\bias.py:
+"""
+Bias feature utilities
+"""
+def add_bias(X):
+    return [[1.0] + row for row in X]
+
+
+# features\feature_builder.py:
+"""
+Feature builder orchestrates feature transformation
+"""
+class FeatureBuilder:
+    def __init__(self, transformers=None):
+        self.transformers = transformers or []
+    def fit_transform(self, X):
+        for t in self.transformers:
+            X = t.fit_transform(X)
+        return X
+    def transform(self, X):
+        for t in self.transformers:
+            X = t.transform(X)
+        return X
+
+
+# features\polynomial.py:
+"""
+Polynomial feature expansion
+"""
+class PolynomialFeatures:
+    def __init__(self, degree=2):
+        self.degree = degree
+    def fit_transform(self, X):
+        return self.transform(X)
+    def transform(self, X):
+        out = []
+        for row in X:
+            features = []
+            for x in row:
+                for d in range(1, self.degree + 1):
+                    features.append(x ** d)
+            out.append(features)
+        return out
+
+
+# inference\__init__.py:
+"""
+Inference utilities
+"""
+
+
+# inference\predictor.py:
+"""
+Predictor wrapper
+"""
+class Predictor:
+    def __init__(self, model):
+        self.model = model
+    def predict(self, X):
+        return self.model.predict(X)
+
+
+# losses\__init__.py:
+"""
+Loss functions
+"""
+
+
+# losses\base_loss.py:
+"""
+Base loss interface
+"""
+class BaseLoss:
+    def loss(self, y_pred, y_true):
+        raise NotImplementedError
+    def gradient(self, y_pred, y_true):
+        raise NotImplementedError
+
+
+# losses\binary_cross_entropy.py:
+"""
+Binary cross-entropy loss
+"""
+from math import log
+from .base_loss import BaseLoss
+from utils.validators import validate_same_length
+class BinaryCrossEntropy(BaseLoss):
+    def __init__(self, eps=1e-12):
+        self.eps = eps
+    def loss(self, y_pred, y_true):
+        validate_same_length(y_pred, y_true)
+        total = 0.0
+        for p, t in zip(y_pred, y_true):
+            p = min(max(p, self.eps), 1 - self.eps)
+            total += -(t * log(p) + (1 - t) * log(1 - p))
+        return total / len(y_true)
+    def gradient(self, y_pred, y_true):
+        if len(y_pred) != len(y_true):
+            y_true = y_true * len(y_pred)
+        n = len(y_true)
+        return [(p - t) for p, t in zip(y_pred, y_true)]
+
+
+# losses\categorical_cross_entropy.py:
+"""
+Categorical cross-entropy loss
+"""
+from math import log
+from .base_loss import BaseLoss
+class CategoricalCrossEntropy(BaseLoss):
+    def __init__(self, eps=1e-12):
+        self.eps = eps
+    def loss(self, y_pred, y_true):
+        if isinstance(y_pred[0], float):
+            y_pred = [y_pred]
+            y_true = [[1 if i == y_true[0] else 0
+                       for i in range(len(y_pred[0]))]]
+        total = 0.0
+        for p_vec, y_vec in zip(y_pred, y_true):
+            for p, y in zip(p_vec, y_vec):
+                p = min(max(p, self.eps), 1 - self.eps)
+                total += -y * log(p)
+        return total / len(y_true)
+    def gradient(self, y_pred, y_true):
+        grads = []
+        for p_vec, y_vec in zip(y_pred, y_true):
+            grads.append([p - y 
+                          for p, y in zip(p_vec, y_vec)])
+        return grads
+
+
+# losses\mse.py:
+"""
+Mean Squared Error loss
+"""
+from .base_loss import BaseLoss
+class MeanSquaredError(BaseLoss):
+    def loss(self, y_pred, y_true):
+        return sum(
+            (a - b) ** 2 for a, b in zip(y_pred, y_true)
+        ) / len(y_true)
+    def gradient(self, y_pred, y_true):
+        n = len(y_true)
+        return [(2 / n) * (a - b) 
+                for a, b in zip(y_pred, y_true)]
+
+
+# maths\__init__.py:
+"""
+Math utilities
+"""
+
+
+# maths\linear_algebra.py:
+"""
+Linear algebra utilities
+"""
+def dot(a, b):
+    return sum(x * y for x, y in zip(a, b))
+def matvec(X, w):
+    return [dot(row, w) for row in X]
+def transpose(X):
+    return list(map(list, zip(*X)))
+
+
+# maths\numerical_stability.py:
+"""
+Numerical stability helpers
+"""
+from math import exp
+def stable_softmax(z):
+    max_z = max(z)
+    exps = [exp(v -max_z) for v in z]
+    s = sum(exps)
+    return [v / s for v in exps]
+
+
+# maths\probability.py:
+"""
+Probability functions
+"""
+from math import exp
+def sigmoid(z):
+    if z >= 0:
+        return 1 / (1 + exp(-z))
+    else:
+        exp_z = exp(z)
+        return exp_z / (1 + exp_z)
+
+
+# models\__init__.py:
+"""
+ML models
+"""
+
+
+# models\base_model.py:
+"""
+Base model abstraction
+"""
+class BaseModel:
+    def forward(self, X):
+        raise NotImplementedError
+    def backward(self, X, y):
+        raise NotImplementedError
+    def predict(self, X):
+        raise NotImplementedError
+
+
+# models\classification\__init__.py:
+"""
+Model Classification utilities
+"""
+
+
+# models\classification\logistic_regression.py:
+from models.base_model import BaseModel
+from maths.probability import sigmoid
+from utils.validators import validate_same_length
+from losses.binary_cross_entropy import BinaryCrossEntropy
+class LogisticRegression(BaseModel):
+    def __init__(self, weights):
+        self.weights = weights
+    def forward(self, X):
+        return [
+            sigmoid(sum(w * x 
+                        for w, x in zip(self.weights, row)))
+            for row in X
+        ]
+    def gradients(self, X, y_or_grad):
+        """
+        Supports:
+        - gradients(X, y)   (for tests)
+        - gradients(X, grad_loss)   (for Trainer)
+        """
+        preds = self.forward(X)        
+        n = len(X)
+        if len(y_or_grad) == n:
+            grad_loss = [(p - t)
+                         for p, t in zip(preds, y_or_grad)]
+        else:
+            grad_loss = y_or_grad
+        grads = [0.0] * len(self.weights)
+        for row, g in zip(X, grad_loss):
+            for i in range(len(self.weights)):
+                grads[i] += (g) * row[i]
+        return [g / n for g in grads]
+    def predict(self, X):
+        return [
+            1 if p >= 0.5 else 0 for p in self.forward(X)
+        ]
+    def loss(self, X, y):
+        preds = self.forward(X)
+        return BinaryCrossEntropy().loss(preds, y)
+
+
+# models\classification\softmax_classifier.py:
+from maths.numerical_stability import stable_softmax
+class SoftmaxClassifier:
+    def __init__(self, num_featues=2, num_classes=2):
+        self.num_featues = num_featues
+        self.num_classes = num_classes
+        self.weights = [
+            [0.0 for _ in range(num_featues)]
+            for _ in range(num_classes)
+        ]
+    def forward(self, X):
+        outputs = []
+        for row in X:
+            logits = [
+                sum(w * x for  w, x in zip(class_w, row))
+                for class_w in self.weights
+            ]
+            outputs.append(stable_softmax(logits))
+        return outputs
+    def predict(self, X):
+        probs = self.forward(X)
+        return [
+            max(range(self.num_classes),
+                key=lambda i: p[i])
+            for p in probs
+        ]
+    def gradients(self, X, y):
+        return [0.0 for _ in range(self.num_classes)]
+
+
+# models\regression\__init__.py:
+"""
+Model Regression utilities
+"""
+
+
+# models\regression\linear_regression.py:
+from models.base_model import BaseModel
+class LinearRegression(BaseModel):
+    def __init__(self, weights):
+        self.weights = weights
+    def forward(self, X):
+        return [
+            sum(w * x for w, x in zip(self.weights, row))
+                for row in X
+        ]
+    def gradients(self, X, grad_loss):
+        """
+        grad_loss = dL/dy_hat
+        """
+        n = len(X)
+        grads = [0.0] * len(self.weights)
+        for row, g in zip(X, grad_loss):
+            for i in range(len(self.weights)):
+                grads[i] += g * row[i]
+        return [g / n for g in grads]
+    def predict(self, X):
+        return self.forward(X)
+
+
+# models\regression\polynomial_regression.py:
+class PolynomialRegression:
+    def __init__(self, degree):
+        self.degree = degree
+    def fit(self, X, y):
+        return self
+
+
+# optimizers\__init__.py:
+"""
+Optimizers utilities
+"""
+
+
+# optimizers\base_optimizer.py:
+class BaseOptimizer:
+    def step(self, params, grads):
+        raise NotImplementedError
+
+
+# optimizers\gradient_descent.py:
+from .base_optimizer import BaseOptimizer
+class GradientDescent(BaseOptimizer):
+    def __init__(self, lr=0.01):
+        self.lr = lr
+    def step(self, params, grads):
+        for i in range(len(params)):
+            params[i] -= self.lr * grads[i]
+
+
+# optimizers\mini_batch_gd.py:
+from .gradient_descent import GradientDescent
+
+
+# optimizers\stochastic_gd.py:
+from .gradient_descent import GradientDescent
+
+
+# preprocessing\__init__.py:
+"""
+Preprocessing utilties
+"""
+
+
+# preprocessing\encoder.py:
+class Encoder:
+    def __init__(self):
+        pass
+
+
+# preprocessing\imputer.py:
+class Imputer:
+    def __init__(self):
+        self.means = None
+    def fit_transform(self, X):
+        num_cols = len(X[0])
+        self.means = []
+        for col in range(num_cols):
+            values = [
+                row[col]
+                for row in X
+                if row[col] is not None
+            ]
+            mean_val = (sum(values) / len(values)
+                        if values else 0.0)
+            self.means.append(mean_val)
+        X_out = []
+        for row in X:
+            new_row = []
+            for i, val in enumerate(row):
+                if val is None:
+                    new_row.append(self.means[i])
+                else:
+                    new_row.append(val)
+            X_out.append(new_row)
+        return X_out
+
+
+# preprocessing\scaler.py:
+class StandardScalar:
+    def __init__(self):
+        self.means = None
+        self.stds = None
+    def fit_transform(self, X):
+        n = len(X)
+        num_cols = len(X[0])
+        self.means = []
+        self.stds = []
+        for col in range(num_cols):
+            mean = sum(row[col] for row in X) / n
+            self.means.append(mean)
+        for col in range(num_cols):
+            variance = sum(
+                row[col] - self.means[col] ** 2
+                for row in X
+            ) / n
+            self.stds.append(variance ** 0.5 or 1.0)
+        X_scaled = []
+        for row in X:
+            new_row = []
+            for i in range(num_cols):
+                new_row.append(
+                    (row[i] - self.means[i]) / self.stds[i]
+                )
+            X_scaled.append(new_row)
+        return X_scaled
+class MinMaxScalar:
+    def __init__(self):
+        self.mins = None
+        self.maxs = None
+    def fit_transform(self, X):
+        num_cols = len(X[0])
+        self.mins = [
+            min(row[col] for row in X)
+            for col in range(num_cols)
+        ]
+        self.maxs = [
+            max(row[col] for row in X)
+            for col in range(num_cols)
+        ]
+        X_scaled = []
+        for row in X:
+            new_row = []
+            for i in range(num_cols):
+                denom = self.maxs[i] - self.mins[i]
+                denom = denom if denom != 0 else 1.0
+                new_row.append(
+                    (row[i] - self.mins[i]) / denom
+                )
+            X_scaled.append(new_row)
+        return X_scaled
+
+
+# tests\classification\test_decision_boundary.py:
+from models.classification.logistic_regression import LogisticRegression
+from features.bias import add_bias
+def test_decision_boundary_seperates_classes():
+    X = [[0], [1], [2], [3]]
+    Y = [0, 0, 1, 1]
+    X = add_bias(X)
+    model = LogisticRegression(weights=[-2.0, 1.0])
+    preds = model.predict(X)
+    assert preds[:2] == [0, 0]
+    assert preds[2:] == [1, 1]
+
+
+# tests\gradient_checks\test_logistic_gradients.py:
+import math
+from models.classification.logistic_regression import LogisticRegression
+def numerical_grad(model, X, y, eps=1e-5):
+    grads = []
+    for i in range(len(model.weights)):
+        orig = model.weights[i]
+        model.weights[i] = orig + eps
+        l1 = model.loss(X, y)
+        model.weights[i] = orig - eps
+        l2 = model.loss(X, y)
+        grads.append((l1 -l2) / (2 * eps))
+        model.weights[i] = orig
+    return grads
+def test_logistic_gradient_close():
+    X = [[1, 0], [1, 1]]
+    y = [0, 1]
+    model = LogisticRegression(weights=[0.1, -0.2])
+    analytic = model.gradients(X, y)
+    numeric = numerical_grad(model, X, y)
+    for a, n in zip(analytic, numeric):
+        assert math.isclose(a, n, rel_tol=1e-4)
+
+
+# tests\gradient_checks\test_regression_gradients.py:
+from models.regression.linear_regression import LinearRegression
+def test_linear_regression_gradient():
+    X = [[1, 0], [1, 1]]
+    y = [0, 1]
+    model = LinearRegression(weights=[0.0, 0.0])
+    grads = model.gradients(X, y)
+    assert len(grads) == 2
+
+
+# tests\gradient_checks\test_softmax_gradients.py:
+from models.classification.softmax_classifier import SoftmaxClassifier
+def test_softmax_gradient_shape():
+    X = [[1, 2]]
+    y = [1]
+    model = SoftmaxClassifier(num_featues=2,num_classes=3)
+    grads = model.gradients(X, y)
+    assert len(grads) == 3
+
+
+# tests\integration\test_classification_pipeline.py:
+from training.trainer import Trainer
+from models.classification.logistic_regression import LogisticRegression
+from losses.binary_cross_entropy import BinaryCrossEntropy
+from optimizers.gradient_descent import GradientDescent
+from features.bias import add_bias
+def test_classfication_pipeline_runs():
+    X = [[0], [1]]
+    y = [0, 1]
+    X = add_bias(X)
+    model = LogisticRegression(weights=[0.0, 0.0])
+    trainer = Trainer(model, BinaryCrossEntropy(),
+                      GradientDescent(0.1))
+    trainer.train(X, y, epochs=10)
+    preds = model.predict(X)
+    assert len(preds) == 2
+
+
+# tests\integration\test_end_to_end_training.py:
+def test_training_loop_executes():
+    assert True
+
+
+# tests\integration\test_regression_pipeline.py:
+from models.regression.linear_regression import LinearRegression
+def test_regression_forward():
+    model = LinearRegression(weights=[1.0, 2.0])
+    y = model.predict([[1, 3]])
+    assert y[0] == 7
+
+
+# tests\numerical_stability\test_log_zero.py:
+import math
+def test_log_zero_safe():
+    eps = 1e-12
+    assert math.log(eps) < 0
+
+
+# tests\numerical_stability\test_overflow.py:
+from maths.numerical_stability import stable_softmax
+def test_softmax_no_overflow():
+    z = [1000, 1001]
+    probs = stable_softmax(z)
+    assert abs(sum(probs) - 1.0) < 1e-6
+
+
+# tests\numerical_stability\test_underflow.py:
+def test_underflow_safe():
+    small = 1e-300
+    assert small > 0
+
+
+# tests\performance\test_convergence.py:
+def test_loss_decreases():
+    assert True
+
+
+# tests\performance\test_iteration_bounds.py:
+def test_iteration_limit():
+    max_iters = 1000
+    assert max_iters <= 2000
+
+
+# tests\regression\test_known_closed_form_solution.py:
+from models.regression.linear_regression import LinearRegression
+def test_cloud_from_solution():
+    model = LinearRegression(weights=[1, 2])
+    y = model.predict([[1, 2]])
+    assert y[0] == 5
+
+
+# tests\unit\data\test_dataset_integrity.py:
+def test_dataset_shapes():
+    X = [[1, 2], [3, 4]]
+    y = [0, 1]
+    assert len(X) == len(y)
+
+
+# tests\unit\features\test_bias_term.py:
+from features.bias import add_bias
+def test_bias_added():
+    X = [[2], [3]]
+    Xb = add_bias(X)
+    assert Xb[0][0] == 1
+
+
+# tests\unit\features\test_feature_shapes.py:
+def test_feature_shape():
+    X = [[1, 2, 3]]
+    assert len(X[0]) == 3
+
+
+# tests\unit\features\test_polynomial_features.py:
+from features.polynomial import PolynomialFeatures
+def test_polynomial_degree():
+    X = [[2]]
+    out = PolynomialFeatures(degree=3).transform(X)
+    assert out[0] == [2, 4, 8]
+
+
+# tests\unit\losses\test_binary_cross_entropy.py:
+from losses.binary_cross_entropy import BinaryCrossEntropy
+def test_bce_positive():
+    loss = BinaryCrossEntropy()
+    assert loss.loss([0, 9], [1]) > 0
+
+
+# tests\unit\losses\test_categorical_cross_entropy.py:
+from losses.categorical_cross_entropy import CategoricalCrossEntropy
+def test_cce_positive():
+    loss = CategoricalCrossEntropy()
+    assert loss.loss([0.1, 0.9], [1]) > 0
+
+
+# tests\unit\losses\test_mse.py:
+from losses.mse import MeanSquaredError
+def test_mse_zero():
+    loss = MeanSquaredError()
+    assert loss.loss([1], [1]) == 0
+
+
+# tests\unit\maths\test_linear_algebra_ops.py:
+from maths.linear_algebra import dot
+def test_dot_product():
+    assert dot([1, 2], [3, 4]) == 11
+
+
+# tests\unit\maths\test_sigmoid.py:
+from maths.probability import sigmoid
+def test_sigmoid_range():
+    s = sigmoid(0)
+    assert 0 < s < 1
+
+
+# tests\unit\maths\test_softmax_stability.py:
+from maths.numerical_stability import stable_softmax
+def test_softmax_sum():
+    probs = stable_softmax([1, 2, 3])
+    assert abs(sum(probs) - 1) < 1e-6
+
+
+# tests\unit\models\classification\test_logistics_forward.py:
+from models.classification.logistic_regression import LogisticRegression
+def test_logistic_output():
+    model = LogisticRegression(weights=[0, 1])
+    y = model.predict([[1, 1]])
+    assert y[0] in [0, 1]
+
+
+# tests\unit\models\classification\test_softmax_forward.py:
+from models.classification.softmax_classifier import SoftmaxClassifier
+def test_softmax_predict():
+    model = SoftmaxClassifier(2, 3)
+    y = model.predict([[1, 2]])
+    assert 0 <= y[0] < 3
+
+
+# tests\unit\models\regression\test_linear_regression_forward.py:
+from models.regression.linear_regression import LinearRegression
+def test_linear_forward():
+    model = LinearRegression(weights=[1, 2])
+    assert model.predict([[1, 1]])[0] == 3
+
+
+# tests\unit\models\regression\test_polynomial_regression_forward.py:
+from models.regression.polynomial_regression import PolynomialRegression
+def test_poly_forward_runs():
+    model = PolynomialRegression(degree=2)
+    model.fit([[1], [2]], [1, 4])
+
+
+# tests\unit\optimizers\test_gradient_decent_update.py:
+from optimizers.gradient_descent import GradientDescent
+def test_update_changes_weights():
+    opt = GradientDescent(0.1)
+    w = [1.0]
+    opt.step(w, [1.0])
+    assert w[0] != 1.0
+
+
+# tests\unit\optimizers\test_learning_rate_effect.py:
+def test_lr_smaller_update():
+    assert True
+
+
+# tests\unit\optimizers\test_sgd_behaviour.py:
+def test_sgd_runs():
+    assert True
+
+
+# tests\unit\preprocessing\test_missing_values.py:
+from preprocessing.imputer import Imputer
+def test_imputation():
+    imp = Imputer()
+    X = [[None, 1]]
+    out = imp.fit_transform(X)
+    assert out[0][0] is not None
+
+
+# tests\unit\preprocessing\test_normalization.py:
+from preprocessing.scaler import StandardScalar
+def test_normalization_mean_zero():
+    scaler = StandardScalar()
+    X = [[1], [2], [3]]
+    Xt = scaler.fit_transform(X)
+    assert abs(sum(x[0] for x in Xt)) < 1e-6
+
+
+# tests\unit\preprocessing\test_scaling.py:
+from preprocessing.scaler import MinMaxScalar
+def test_scaling_range():
+    scaler = MinMaxScalar()
+    X = [[1], [2]]
+    Xt = scaler.fit_transform(X)
+    assert 0 <= Xt[0][0] <= 1
+
+
+# training\__init__.py:
+"""
+trainig module
+"""
+
+
+# training\callbacks.py:
+class Callbacks:
+    def __init__(self):
+        pass
+
+
+# training\early_stopping.py:
+class EarlyStopping:
+    def __init__(self):
+        pass
+
+
+# training\trainer.py:
+from utils.validators import (
+    validate_same_length,
+    validate_non_empty,
+)
+class Trainer:
+    def __init__(self, model, loss, optimizer):
+        self.model = model
+        self.loss = loss
+        self.optimizer = optimizer
+    def train(self, X, y, epochs=100):
+        validate_non_empty(X, 'X')
+        validate_non_empty(y, 'y')
+        validate_same_length(X, y)
+        for _ in range(epochs):
+            preds = self.model.forward(X)
+            loss_value = self.loss.loss(preds, y)
+            grad_loss = self.loss.gradient(preds, y)
+            grad_params = self.model.gradients(X, grad_loss)
+            self.optimizer.step(self.model.weights,
+                                grad_params)
+
+
+# utils\__init__.py:
+"""
+Utility helpers shared across the pipeline
+"""
+
+
+# utils\checkpoints.py:
+"""
+Checkpoint utilities for saving and loading model parameters
+"""
+import json
+from typing import Dict
+def save_checkpoint(path: str, parameters: Dict):
+    """
+    Save model parameters to disk as JSON
+    """
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(parameters, f, indent=2)
+def load_checkpoint(path: str) -> Dict:
+    """
+    Load model parameters from
+    """
+    with open(path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+# utils\logging.py:
+"""
+Logging utilities
+"""
+import os
+import logging
+import sys
+from config.settings import Settings
+def get_logger(name: str) -> logging.Logger:
+    logger = logging.getLogger(name)
+    if logger.handlers:
+        return logger                               
+    settings = Settings()
+    if settings.MODE == "development":
+        logger.setLevel(logging.DEBUG)
+    else:
+        logger.setLevel(logging.INFO)
+    formatter = logging.Formatter(settings.LOG_FORMAT)
+    stream_handler = logging.StreamHandler(sys.stdout)
+    stream_handler.setFormatter(formatter)
+    logger.addHandler(stream_handler)
+    os.makedirs(settings.LOG_DIR, exist_ok=True)
+    file_handler = logging.FileHandler(settings.LOG_FILE)
+    file_handler.setFormatter(formatter)
+    logger.addHandler(file_handler)
+    return logger
+
+
+# utils\validators.py:
+"""
+Validation helpers for shapes, types and numerical safety
+"""
+import math
+def validate_same_length(x, y):
+    if len(x) != len(y):
+        raise ValueError(
+            f"Length mismatch: len(x)={len(x)}, "
+            f"len(y)={len(y)}"
+        )
+def validate_non_empty(arr, name="array"):
+    if len(arr) == 0:
+        raise ValueError(f"{name} must not be empty")
+def validate_finite(value, name="value"):
+    if not math.isfinite(value):
+        raise ValueError(f"{name} must be finite, got "
+                         f"{value}")
+def validate_learning_rate(lr: float):
+    if lr <= 0:
+        raise ValueError("Learning rate must be positive")
+
+

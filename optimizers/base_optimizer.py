@@ -35,3 +35,10 @@
 # imports
 # --------------------------------------------------
 
+
+# --------------------------------------------------
+# base optimizer
+# --------------------------------------------------
+class BaseOptimizer:
+    def step(self, params, grads):
+        raise NotImplementedError

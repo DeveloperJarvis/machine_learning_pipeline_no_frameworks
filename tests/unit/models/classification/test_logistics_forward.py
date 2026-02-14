@@ -34,4 +34,10 @@
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from models.classification.logistic_regression import LogisticRegression
 
+
+def test_logistic_output():
+    model = LogisticRegression(weights=[0, 1])
+    y = model.predict([[1, 1]])
+    assert y[0] in [0, 1]

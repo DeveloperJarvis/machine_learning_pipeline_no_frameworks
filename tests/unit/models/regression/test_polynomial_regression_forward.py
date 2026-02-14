@@ -34,4 +34,9 @@
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from models.regression.polynomial_regression import PolynomialRegression
 
+
+def test_poly_forward_runs():
+    model = PolynomialRegression(degree=2)
+    model.fit([[1], [2]], [1, 4])

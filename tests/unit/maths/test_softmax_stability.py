@@ -28,10 +28,15 @@
 # --------------------------------------------------
 
 # --------------------------------------------------
-#  MODULE
+# test_softmax_stability MODULE
 # --------------------------------------------------
 
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from maths.numerical_stability import stable_softmax
 
+
+def test_softmax_sum():
+    probs = stable_softmax([1, 2, 3])
+    assert abs(sum(probs) - 1) < 1e-6

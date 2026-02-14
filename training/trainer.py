@@ -34,4 +34,35 @@
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from utils.validators import (
+    validate_same_length,
+    validate_non_empty,
+)
 
+
+# --------------------------------------------------
+# trainer
+# --------------------------------------------------
+class Trainer:
+    def __init__(self, model, loss, optimizer):
+        self.model = model
+        self.loss = loss
+        self.optimizer = optimizer
+    
+    def train(self, X, y, epochs=100):
+        validate_non_empty(X, 'X')
+        validate_non_empty(y, 'y')
+        validate_same_length(X, y)
+
+        for _ in range(epochs):
+            preds = self.model.forward(X)
+
+            # use loss
+            loss_value = self.loss.loss(preds, y)
+
+            # Proper separation of concerns
+            grad_loss = self.loss.gradient(preds, y)
+            grad_params = self.model.gradients(X, grad_loss)
+
+            self.optimizer.step(self.model.weights,
+                                grad_params)

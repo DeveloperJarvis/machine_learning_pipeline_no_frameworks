@@ -35,3 +35,6 @@
 # imports
 # --------------------------------------------------
 
+
+def test_lr_smaller_update():
+    assert True

@@ -30,8 +30,33 @@
 # --------------------------------------------------
 # main MODULE
 # --------------------------------------------------
+"""
+Main entry point for the Machine Learning Pipeline
+(No Frameworkds)
 
+This file is intentionally lightweight
+Actual logic lives in training/, models/, preprocessing/,
+etc
+"""
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from config.settings import Settings
+from utils.logging import get_logger
 
+
+logger = get_logger(__name__)
+
+
+def main():
+    settings = Settings()
+    logger.info("Starting ML Pipeline")
+    logger.info(f"Project model: {settings.MODE}")
+    logger.info(f"Random seed: {settings.RANDOM_SEED}")
+
+    # Placeholder: real pipelines live in examples/
+    logger.info("Pipeline initialized successfully")
+
+
+if __name__ == "__main__":
+    main()

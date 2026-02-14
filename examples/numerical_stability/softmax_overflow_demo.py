@@ -34,4 +34,16 @@
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from math import exp
+from maths.numerical_stability import stable_softmax
 
+
+z = [1000, 1001, 1002]
+
+try:
+    native = [exp(v) / sum(exp(x) for x in z) for v in z]
+    print("Native softmax:", native)
+except OverflowError as e:
+    print("Overflow:", e)
+
+print("Stable softmax:", stable_softmax(z))

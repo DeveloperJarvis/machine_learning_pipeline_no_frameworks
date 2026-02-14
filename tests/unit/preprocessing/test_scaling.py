@@ -34,4 +34,11 @@
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from preprocessing.scaler import MinMaxScalar
 
+
+def test_scaling_range():
+    scaler = MinMaxScalar()
+    X = [[1], [2]]
+    Xt = scaler.fit_transform(X)
+    assert 0 <= Xt[0][0] <= 1

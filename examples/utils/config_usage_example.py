@@ -34,4 +34,11 @@
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from config.settings import Settings
 
+
+settings = Settings()
+
+print("Mode:", settings.MODE)
+print("Learning Rate:", settings.DEFAULT_LEARNING_RATE)
+print("Epsilon:", settings.EPSILON)

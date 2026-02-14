@@ -34,4 +34,10 @@
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from preprocessing.imputer import Imputer
 
+def test_imputation():
+    imp = Imputer()
+    X = [[None, 1]]
+    out = imp.fit_transform(X)
+    assert out[0][0] is not None

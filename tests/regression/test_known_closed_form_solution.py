@@ -28,10 +28,16 @@
 # --------------------------------------------------
 
 # --------------------------------------------------
-#  MODULE
+# test_known_closed_form_solution MODULE
 # --------------------------------------------------
 
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from models.regression.linear_regression import LinearRegression
 
+
+def test_cloud_from_solution():
+    model = LinearRegression(weights=[1, 2])
+    y = model.predict([[1, 2]])
+    assert y[0] == 5

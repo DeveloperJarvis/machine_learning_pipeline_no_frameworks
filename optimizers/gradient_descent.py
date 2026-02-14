@@ -34,4 +34,16 @@
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from .base_optimizer import BaseOptimizer
 
+
+# --------------------------------------------------
+# gradient decent
+# --------------------------------------------------
+class GradientDescent(BaseOptimizer):
+    def __init__(self, lr=0.01):
+        self.lr = lr
+    
+    def step(self, params, grads):
+        for i in range(len(params)):
+            params[i] -= self.lr * grads[i]

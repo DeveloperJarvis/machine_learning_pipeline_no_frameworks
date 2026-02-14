@@ -34,4 +34,56 @@
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from models.base_model import BaseModel
+from maths.probability import sigmoid
+from utils.validators import validate_same_length
+from losses.binary_cross_entropy import BinaryCrossEntropy
 
+
+# --------------------------------------------------
+# logistic regression
+# --------------------------------------------------
+class LogisticRegression(BaseModel):
+    def __init__(self, weights):
+        # Automatic weight initialization
+        self.weights = weights
+
+    def forward(self, X):
+        return [
+            sigmoid(sum(w * x 
+                        for w, x in zip(self.weights, row)))
+            for row in X
+        ]
+    
+    # Now gradients receives grad_loss
+    def gradients(self, X, y_or_grad):
+        """
+        Supports:
+        - gradients(X, y)   (for tests)
+        - gradients(X, grad_loss)   (for Trainer)
+        """
+        preds = self.forward(X)        
+        n = len(X)
+
+        if len(y_or_grad) == n:
+            grad_loss = [(p - t)
+                         for p, t in zip(preds, y_or_grad)]
+        else:
+            grad_loss = y_or_grad
+        
+        grads = [0.0] * len(self.weights)
+
+        for row, g in zip(X, grad_loss):
+            for i in range(len(self.weights)):
+                grads[i] += (g) * row[i]
+        
+        return [g / n for g in grads]
+
+    def predict(self, X):
+        return [
+            1 if p >= 0.5 else 0 for p in self.forward(X)
+        ]
+    
+    def loss(self, X, y):
+        preds = self.forward(X)
+        return BinaryCrossEntropy().loss(preds, y)

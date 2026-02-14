@@ -30,8 +30,39 @@
 # --------------------------------------------------
 # classification_metrics MODULE
 # --------------------------------------------------
-
+"""
+Classification metrics for evaluating model performance
+"""
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+
+
+def accuracy(y_true, y_pred):
+    correct = sum(int(a == b) for a, b in zip(y_true, y_pred))
+    return correct / len(y_true)
+
+
+def precision(y_true, y_pred):
+    true_positive = sum(1 for y, p in zip(y_true, y_pred)
+                         if y == 1 and p == 1)
+    false_positive = sum(1 for y, p in zip(y_true, y_pred)
+                         if y == 0 and p == 1)
+    denom = true_positive + false_positive
+    return (true_positive / denom if denom > 0 else 0.0)
+
+
+def recall(y_true, y_pred):
+    true_positive = sum(1 for y, p in zip(y_true, y_pred)
+                         if y == 1 and p == 1)
+    false_negative = sum(1 for y, p in zip(y_true, y_pred)
+                         if y == 1 and p == 0)
+    denom = true_positive + false_negative
+    return (true_positive / denom if denom > 0 else 0.0)
+
+
+def f1_score(y_true, y_pred):
+    p = precision(y_true, y_pred)
+    r = recall(y_true, y_pred)
+    return 2 * p * r / (p + r) if (p + r) > 0 else 0.0
 

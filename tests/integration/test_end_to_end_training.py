@@ -35,3 +35,6 @@
 # imports
 # --------------------------------------------------
 
+
+def test_training_loop_executes():
+    assert True

@@ -34,4 +34,9 @@
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from losses.mse import MeanSquaredError
 
+
+def test_mse_zero():
+    loss = MeanSquaredError()
+    assert loss.loss([1], [1]) == 0

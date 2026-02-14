@@ -30,8 +30,34 @@
 # --------------------------------------------------
 # validators MODULE
 # --------------------------------------------------
-
+"""
+Validation helpers for shapes, types and numerical safety
+"""
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+import math
 
+
+def validate_same_length(x, y):
+    if len(x) != len(y):
+        raise ValueError(
+            f"Length mismatch: len(x)={len(x)}, "
+            f"len(y)={len(y)}"
+        )
+
+
+def validate_non_empty(arr, name="array"):
+    if len(arr) == 0:
+        raise ValueError(f"{name} must not be empty")
+
+
+def validate_finite(value, name="value"):
+    if not math.isfinite(value):
+        raise ValueError(f"{name} must be finite, got "
+                         f"{value}")
+
+
+def validate_learning_rate(lr: float):
+    if lr <= 0:
+        raise ValueError("Learning rate must be positive")

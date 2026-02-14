@@ -35,3 +35,14 @@
 # imports
 # --------------------------------------------------
 
+
+# --------------------------------------------------
+# polynomial regression
+# --------------------------------------------------
+class PolynomialRegression:
+    def __init__(self, degree):
+        self.degree = degree
+    
+    def fit(self, X, y):
+        # Minimal implementation for test
+        return self

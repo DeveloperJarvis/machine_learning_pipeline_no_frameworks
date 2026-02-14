@@ -30,8 +30,30 @@
 # --------------------------------------------------
 # polynomial MODULE
 # --------------------------------------------------
-
+"""
+Polynomial feature expansion
+"""
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
 
+
+# --------------------------------------------------
+# polynomial features
+# --------------------------------------------------
+class PolynomialFeatures:
+    def __init__(self, degree=2):
+        self.degree = degree
+    
+    def fit_transform(self, X):
+        return self.transform(X)
+    
+    def transform(self, X):
+        out = []
+        for row in X:
+            features = []
+            for x in row:
+                for d in range(1, self.degree + 1):
+                    features.append(x ** d)
+            out.append(features)
+        return out

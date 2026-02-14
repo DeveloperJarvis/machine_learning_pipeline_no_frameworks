@@ -34,4 +34,9 @@
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from losses.binary_cross_entropy import BinaryCrossEntropy
 
+
+def test_bce_positive():
+    loss = BinaryCrossEntropy()
+    assert loss.loss([0, 9], [1]) > 0

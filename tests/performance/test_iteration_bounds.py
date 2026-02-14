@@ -35,3 +35,7 @@
 # imports
 # --------------------------------------------------
 
+
+def test_iteration_limit():
+    max_iters = 1000
+    assert max_iters <= 2000

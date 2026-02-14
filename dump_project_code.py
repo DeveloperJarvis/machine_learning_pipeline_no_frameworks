@@ -9,7 +9,10 @@ import tokenize
 PROJECT_ROOT = "."          # Root folder to traverse
 OUTPUT_FILE = "code.txt"    # Output file
 INCLUDE_EXTENSIONS = {".py"}    # file types to include
-INCLUDE_FILES = {}
+INCLUDE_FILES = {
+    "REAMDE.md",
+    "LLD.md",
+}
 EXCLUDE_DIRS = {
     ".git",
     "__pycache__",
@@ -77,7 +80,10 @@ def dump_project_code(root_dir: str, output_file: str):
                     # Skip binary or unreadable files
                     continue
                 
-                cleaned_code = remove_python_comments(code)
+                if ".py" not in filename:
+                    cleaned_code = code.strip()
+                else:
+                    cleaned_code = remove_python_comments(code)
 
                 # Write path header
                 out.write(f"# {rel_path}:\n")

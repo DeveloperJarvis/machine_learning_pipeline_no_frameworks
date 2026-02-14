@@ -30,8 +30,27 @@
 # --------------------------------------------------
 # confusion_matrix MODULE
 # --------------------------------------------------
-
+"""
+Confusion matrix utilities
+"""
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
 
+
+def confusion_matrix(y_true, y_pred):
+    tp = sum(1 for y, p in zip(y_true, y_pred) 
+             if y == 1 and p == 1)
+    tn = sum(1 for y, p in zip(y_true, y_pred) 
+             if y == 0 and p == 0)
+    fp = sum(1 for y, p in zip(y_true, y_pred) 
+             if y == 0 and p == 1)
+    fn = sum(1 for y, p in zip(y_true, y_pred) 
+             if y == 1 and p == 0)
+    
+    return {
+        "TP": tp,
+        "TN": tn,
+        "FP": fp,
+        "FN": fn,
+    }

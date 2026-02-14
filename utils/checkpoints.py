@@ -30,8 +30,27 @@
 # --------------------------------------------------
 # checkpoints MODULE
 # --------------------------------------------------
-
+"""
+Checkpoint utilities for saving and loading model parameters
+"""
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+import json
+from typing import Dict
 
+
+def save_checkpoint(path: str, parameters: Dict):
+    """
+    Save model parameters to disk as JSON
+    """
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(parameters, f, indent=2)
+
+
+def load_checkpoint(path: str) -> Dict:
+    """
+    Load model parameters from
+    """
+    with open(path, "r", encoding="utf-8") as f:
+        return json.load(f)

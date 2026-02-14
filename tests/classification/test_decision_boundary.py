@@ -34,4 +34,17 @@
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from models.classification.logistic_regression import LogisticRegression
+from features.bias import add_bias
 
+
+def test_decision_boundary_seperates_classes():
+    X = [[0], [1], [2], [3]]
+    Y = [0, 0, 1, 1]
+
+    X = add_bias(X)
+    model = LogisticRegression(weights=[-2.0, 1.0])
+
+    preds = model.predict(X)
+    assert preds[:2] == [0, 0]
+    assert preds[2:] == [1, 1]

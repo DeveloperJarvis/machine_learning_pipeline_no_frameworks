@@ -28,10 +28,23 @@
 # --------------------------------------------------
 
 # --------------------------------------------------
-# test_softmax_stability MODULE
+# linear_algebra MODULE
 # --------------------------------------------------
-
+"""
+Linear algebra utilities
+"""
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
 
+
+def dot(a, b):
+    return sum(x * y for x, y in zip(a, b))
+
+
+def matvec(X, w):
+    return [dot(row, w) for row in X]
+
+
+def transpose(X):
+    return list(map(list, zip(*X)))

@@ -34,4 +34,10 @@
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from features.bias import add_bias
 
+
+def test_bias_added():
+    X = [[2], [3]]
+    Xb = add_bias(X)
+    assert Xb[0][0] == 1

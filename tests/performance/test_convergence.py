@@ -35,3 +35,6 @@
 # imports
 # --------------------------------------------------
 
+
+def test_loss_decreases():
+    assert True

@@ -28,10 +28,17 @@
 # --------------------------------------------------
 
 # --------------------------------------------------
-#  MODULE
+# test_normalization MODULE
 # --------------------------------------------------
 
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from preprocessing.scaler import StandardScalar
 
+
+def test_normalization_mean_zero():
+    scaler = StandardScalar()
+    X = [[1], [2], [3]]
+    Xt = scaler.fit_transform(X)
+    assert abs(sum(x[0] for x in Xt)) < 1e-6

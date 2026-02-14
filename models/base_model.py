@@ -30,8 +30,23 @@
 # --------------------------------------------------
 # base_model MODULE
 # --------------------------------------------------
-
+"""
+Base model abstraction
+"""
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
 
+
+# --------------------------------------------------
+# base model
+# --------------------------------------------------
+class BaseModel:
+    def forward(self, X):
+        raise NotImplementedError
+    
+    def backward(self, X, y):
+        raise NotImplementedError
+    
+    def predict(self, X):
+        raise NotImplementedError

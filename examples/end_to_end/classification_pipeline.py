@@ -34,4 +34,31 @@
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from models.classification.logistic_regression import LogisticRegression
+from optimizers.gradient_descent import GradientDescent
+from training.trainer import Trainer
+from losses.binary_cross_entropy import BinaryCrossEntropy
+from features.bias import add_bias
 
+
+# Simple linearly separable dataset
+X = [
+    [2.0, 3.0],
+    [1.0, 1.0],
+    [2.5, 2.0],
+    [0.5, 0.5],
+]
+y = [1, 0, 1, 0]
+
+X = add_bias(X)
+
+model = LogisticRegression(weights=[1.0, 1.0, 1.0])
+optimizer = GradientDescent(lr=0.1)
+loss = BinaryCrossEntropy()
+
+trainer = Trainer(model, loss, optimizer)
+trainer.train(X, y, epochs=500)
+
+preds = model.forward(X)
+print("Predictions:", preds)
+print("Targets:     ", y)

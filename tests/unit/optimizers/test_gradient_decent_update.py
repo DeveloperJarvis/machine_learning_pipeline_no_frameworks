@@ -28,10 +28,17 @@
 # --------------------------------------------------
 
 # --------------------------------------------------
-# probability MODULE
+# test_gradient_decent_update MODULE
 # --------------------------------------------------
 
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from optimizers.gradient_descent import GradientDescent
 
+
+def test_update_changes_weights():
+    opt = GradientDescent(0.1)
+    w = [1.0]
+    opt.step(w, [1.0])
+    assert w[0] != 1.0

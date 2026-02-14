@@ -34,4 +34,10 @@
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from features.polynomial import PolynomialFeatures
 
+
+def test_polynomial_degree():
+    X = [[2]]
+    out = PolynomialFeatures(degree=3).transform(X)
+    assert out[0] == [2, 4, 8]

@@ -34,4 +34,26 @@
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from models.regression.linear_regression import LinearRegression
+from optimizers.gradient_descent import GradientDescent
+from training.trainer import Trainer
+from losses.mse import MeanSquaredError
+from features.bias import add_bias
 
+
+# y = 2x + 1
+X = [[0], [1], [2], [3]]
+y = [1, 3, 5, 7]
+
+X = add_bias(X)
+
+model = LinearRegression(weights=[0.0, 0.0])
+optimizer = GradientDescent(lr=0.1)
+loss = MeanSquaredError()
+
+trainer = Trainer(model, loss, optimizer)
+trainer.train(X, y, epochs=1000)
+
+preds = model.predict(X)
+print("Predictions:", preds)
+print("Targets:     ", y)

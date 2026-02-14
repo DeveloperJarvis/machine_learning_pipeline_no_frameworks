@@ -34,4 +34,9 @@
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from models.regression.linear_regression import LinearRegression
 
+
+def test_linear_forward():
+    model = LinearRegression(weights=[1, 2])
+    assert model.predict([[1, 1]])[0] == 3

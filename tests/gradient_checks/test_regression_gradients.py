@@ -34,4 +34,14 @@
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from models.regression.linear_regression import LinearRegression
 
+
+def test_linear_regression_gradient():
+    X = [[1, 0], [1, 1]]
+    y = [0, 1]
+
+    model = LinearRegression(weights=[0.0, 0.0])
+    grads = model.gradients(X, y)
+
+    assert len(grads) == 2

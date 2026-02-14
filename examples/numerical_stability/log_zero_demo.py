@@ -34,4 +34,13 @@
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from math import log
 
+
+try:
+    print(log(0))
+except ValueError as e:
+    print("Crash:", e)
+
+eps = 1e-12
+print("Safe log:", log(eps))

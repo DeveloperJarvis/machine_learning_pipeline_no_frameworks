@@ -34,4 +34,37 @@
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from models.base_model import BaseModel
 
+
+# --------------------------------------------------
+# linear regression
+# --------------------------------------------------
+class LinearRegression(BaseModel):
+    def __init__(self, weights):
+        self.weights = weights
+    
+    def forward(self, X):
+        return [
+            sum(w * x for w, x in zip(self.weights, row))
+                for row in X
+        ]
+    
+    def gradients(self, X, grad_loss):
+        """
+        grad_loss = dL/dy_hat
+        """
+        # y_hat = self.forward(X)
+        n = len(X)
+        grads = [0.0] * len(self.weights)
+        # for row, p, t in zip(X, y_hat, grad_loss):
+        for row, g in zip(X, grad_loss):
+            for i in range(len(self.weights)):
+                # grads[i] += 2 * (p - t) * row[i]
+                grads[i] += g * row[i]
+                # grads[i] /= n
+        # return grads
+        return [g / n for g in grads]
+    
+    def predict(self, X):
+        return self.forward(X)

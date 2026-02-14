@@ -34,4 +34,10 @@
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from models.classification.softmax_classifier import SoftmaxClassifier
 
+
+def test_softmax_predict():
+    model = SoftmaxClassifier(2, 3)
+    y = model.predict([[1, 2]])
+    assert 0 <= y[0] < 3

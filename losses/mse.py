@@ -30,8 +30,25 @@
 # --------------------------------------------------
 # mse MODULE
 # --------------------------------------------------
-
+"""
+Mean Squared Error loss
+"""
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from .base_loss import BaseLoss
 
+
+# --------------------------------------------------
+# mean squared error
+# --------------------------------------------------
+class MeanSquaredError(BaseLoss):
+    def loss(self, y_pred, y_true):
+        return sum(
+            (a - b) ** 2 for a, b in zip(y_pred, y_true)
+        ) / len(y_true)
+    
+    def gradient(self, y_pred, y_true):
+        n = len(y_true)
+        return [(2 / n) * (a - b) 
+                for a, b in zip(y_pred, y_true)]

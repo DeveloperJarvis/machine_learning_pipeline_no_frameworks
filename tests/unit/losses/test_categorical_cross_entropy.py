@@ -34,4 +34,9 @@
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from losses.categorical_cross_entropy import CategoricalCrossEntropy
 
+
+def test_cce_positive():
+    loss = CategoricalCrossEntropy()
+    assert loss.loss([0.1, 0.9], [1]) > 0

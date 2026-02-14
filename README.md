@@ -181,3 +181,9 @@ See the `LICENSE` file for details.
 - Neural networks (from scratch)
 - Automatic differentiation
 - Visualization utilities
+
+- Remove broadcasting hack and fix the test instead (cleaner design)
+- Add L2 regulation
+- Add mini batch training
+- Add R\*\*2 metric
+- Convert this into a pip-installable package

@@ -30,8 +30,60 @@
 # --------------------------------------------------
 # settings MODULE
 # --------------------------------------------------
-
+"""
+Global configuration settings for ML pipeline
+"""
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from dataclasses import dataclass
+import os
+import random
 
+
+# --------------------------------------------------
+# settings
+# --------------------------------------------------
+@dataclass(frozen=True)
+class Settings:
+    """
+    Immutable configuration object
+    """
+
+    # Environment
+    MODE: str = os.getenv("ML_PIPELINE_MODE", "development")
+
+    # Reproducibility
+    RANDOM_SEED: int = int(os.getenv("ML_RANDOM_SEED", "42"))
+
+    # Training defaults
+    DEFAULT_LEARNING_RATE: float = 0.01
+    DEFAULT_EPOCHS: int = 1000
+    CONVERGENCE_EPSILON: float = 1e-8
+
+    # Numerical stability
+    EPSILON: float = 1e-12
+
+    # Logging
+    LOG_LEVEL: str = os.getenv("ML_LOG_LEVEL", "INFO")
+    BASE_DIR: str = os.getenv("BASE_DIR", 
+                              os.path.join(
+                                  os.path.dirname(
+                                      os.path.abspath(__file__)
+                                  )
+                                  ,
+                                  "..",
+                                  ".."
+                              ))
+    LOG_DIR: str = os.getenv("LOG_DIR", 
+                             os.path.join(BASE_DIR, "logs")
+                             )
+    LOG_FILE: str = os.getenv("LOG_FILE", 
+                              os.path.join(
+                                  LOG_DIR,
+                                  "ml_pipeline.log"
+                              ))
+    LOG_FORMAT: str = "[%(asctime)s] [%(levelname)s] %(name)s: %(message)s"
+
+    def __post_init__(self):
+        random.seed(self.RANDOM_SEED)

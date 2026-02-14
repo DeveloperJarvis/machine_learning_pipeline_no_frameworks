@@ -28,10 +28,19 @@
 # --------------------------------------------------
 
 # --------------------------------------------------
-# __init__ MODULE
+# numerical_stability MODULE
 # --------------------------------------------------
-
+"""
+Numerical stability helpers
+"""
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from math import exp
 
+
+def stable_softmax(z):
+    max_z = max(z)
+    exps = [exp(v -max_z) for v in z]
+    s = sum(exps)
+    return [v / s for v in exps]

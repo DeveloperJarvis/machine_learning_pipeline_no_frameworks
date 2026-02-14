@@ -34,4 +34,11 @@
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from losses.binary_cross_entropy import BinaryCrossEntropy
 
+
+y_true = [1, 0]
+y_pred = [1.0, 0.0]     # extreme possibilities
+
+loss = BinaryCrossEntropy(eps=1e-12)
+print("Loss with epsilon:", loss.loss(y_true, y_pred))

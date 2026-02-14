@@ -34,4 +34,14 @@
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from models.classification.softmax_classifier import SoftmaxClassifier
 
+
+def test_softmax_gradient_shape():
+    X = [[1, 2]]
+    y = [1]
+
+    model = SoftmaxClassifier(num_featues=2,num_classes=3)
+    grads = model.gradients(X, y)
+
+    assert len(grads) == 3

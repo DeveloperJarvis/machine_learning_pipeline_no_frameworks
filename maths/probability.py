@@ -28,10 +28,21 @@
 # --------------------------------------------------
 
 # --------------------------------------------------
-# numerical_stability MODULE
+# probability MODULE
 # --------------------------------------------------
-
+"""
+Probability functions
+"""
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from math import exp
 
+
+def sigmoid(z):
+    # Numerically stable sigmoid
+    if z >= 0:
+        return 1 / (1 + exp(-z))
+    else:
+        exp_z = exp(z)
+        return exp_z / (1 + exp_z)

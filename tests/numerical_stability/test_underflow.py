@@ -35,3 +35,7 @@
 # imports
 # --------------------------------------------------
 
+
+def test_underflow_safe():
+    small = 1e-300
+    assert small > 0

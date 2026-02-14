@@ -53,7 +53,7 @@ call :create_folder "%ROOT%\tests\unit"
 call :create_folder "%ROOT%\tests\unit\data"
 call :create_folder "%ROOT%\tests\unit\features"
 call :create_folder "%ROOT%\tests\unit\losses"
-call :create_folder "%ROOT%\tests\unit\math"
+call :create_folder "%ROOT%\tests\unit\maths"
 call :create_folder "%ROOT%\tests\unit\models"
 call :create_folder "%ROOT%\tests\unit\optimizers"
 call :create_folder "%ROOT%\tests\unit\preprocessing"
@@ -63,7 +63,7 @@ call :create_folder "%ROOT%\evaluation"
 call :create_folder "%ROOT%\features"
 call :create_folder "%ROOT%\inference"
 call :create_folder "%ROOT%\losses"
-call :create_folder "%ROOT%\math"
+call :create_folder "%ROOT%\maths"
 call :create_folder "%ROOT%\models"
 call :create_folder "%ROOT%\models\classification"
 call :create_folder "%ROOT%\models\regression"
@@ -75,7 +75,6 @@ call :create_folder "%ROOT%\utils"
 REM Create files only if they do not exist
 REM Python source files (with header)
 call :create_py_file "%ROOT%\main.py"
-call :create_py_file "%ROOT%\setup.py"
 
 call :create_py_file "%ROOT%\config\__init__.py"
 call :create_py_file "%ROOT%\config\settings.py"
@@ -87,22 +86,17 @@ call :create_py_file "%ROOT%\evaluation\regression_metrics.py"
 
 call :create_py_file "%ROOT%\examples\__init__.py"
 call :create_py_file "%ROOT%\examples\classification\__init__.py"
-call :create_py_file "%ROOT%\examples\classification\.py"
 call :create_py_file "%ROOT%\examples\end_to_end\__init__.py"
 call :create_py_file "%ROOT%\examples\end_to_end\classification_pipeline.py"
 call :create_py_file "%ROOT%\examples\end_to_end\regression_pipeline.py"
 call :create_py_file "%ROOT%\examples\evaluation\__init__.py"
-call :create_py_file "%ROOT%\examples\evaluation\.py"
 call :create_py_file "%ROOT%\examples\numerical_stability\__init__.py"
 call :create_py_file "%ROOT%\examples\numerical_stability\epsilon_effect.py"
 call :create_py_file "%ROOT%\examples\numerical_stability\log_zero_demo.py"
 call :create_py_file "%ROOT%\examples\numerical_stability\softmax_overflow_demo.py"
 call :create_py_file "%ROOT%\examples\optimization\__init__.py"
-call :create_py_file "%ROOT%\examples\optimization\.py"
 call :create_py_file "%ROOT%\examples\preprocessing\__init__.py"
-call :create_py_file "%ROOT%\examples\preprocessing\.py"
 call :create_py_file "%ROOT%\examples\regression\__init__.py"
-call :create_py_file "%ROOT%\examples\regression\.py"
 call :create_py_file "%ROOT%\examples\utils\__init__.py"
 call :create_py_file "%ROOT%\examples\utils\config_usage_example.py"
 call :create_py_file "%ROOT%\examples\utils\data_loader_example.py"
@@ -121,10 +115,10 @@ call :create_py_file "%ROOT%\losses\binary_cross_entropy.py"
 call :create_py_file "%ROOT%\losses\categorical_cross_entropy.py"
 call :create_py_file "%ROOT%\losses\mse.py"
 
-call :create_py_file "%ROOT%\math\__init__.py"
-call :create_py_file "%ROOT%\math\linear_algebra.py"
-call :create_py_file "%ROOT%\math\numerical_stability.py"
-call :create_py_file "%ROOT%\math\probability.py"
+call :create_py_file "%ROOT%\maths\__init__.py"
+call :create_py_file "%ROOT%\maths\linear_algebra.py"
+call :create_py_file "%ROOT%\maths\numerical_stability.py"
+call :create_py_file "%ROOT%\maths\probability.py"
 
 call :create_py_file "%ROOT%\models\__init__.py"
 call :create_py_file "%ROOT%\models\base_model.py"
@@ -168,7 +162,7 @@ call :create_py_file "%ROOT%\tests\numerical_stability\test_overflow.py"
 call :create_py_file "%ROOT%\tests\numerical_stability\test_underflow.py"
 call :create_py_file "%ROOT%\tests\performance\test_convergence.py"
 call :create_py_file "%ROOT%\tests\performance\test_iteration_bounds.py"
-call :create_py_file "%ROOT%\tests\regression\test_known_closed_from_solution.py"
+call :create_py_file "%ROOT%\tests\regression\test_known_closed_form_solution.py"
 call :create_py_file "%ROOT%\tests\unit\data\test_dataset_integrity.py"
 call :create_py_file "%ROOT%\tests\unit\features\test_bias_term.py"
 call :create_py_file "%ROOT%\tests\unit\features\test_feature_shapes.py"
@@ -176,28 +170,31 @@ call :create_py_file "%ROOT%\tests\unit\features\test_polynomial_features.py"
 call :create_py_file "%ROOT%\tests\unit\losses\test_binary_cross_entropy.py"
 call :create_py_file "%ROOT%\tests\unit\losses\test_categorical_cross_entropy.py"
 call :create_py_file "%ROOT%\tests\unit\losses\test_mse.py"
-call :create_py_file "%ROOT%\tests\unit\math\test_linear_algebra_ops.py"
-call :create_py_file "%ROOT%\tests\unit\math\test_sigmoid.py"
-call :create_py_file "%ROOT%\tests\unit\math\test_softmax_stability.py"
+call :create_py_file "%ROOT%\tests\unit\maths\test_linear_algebra_ops.py"
+call :create_py_file "%ROOT%\tests\unit\maths\test_sigmoid.py"
+call :create_py_file "%ROOT%\tests\unit\maths\test_softmax_stability.py"
 call :create_py_file "%ROOT%\tests\unit\models\classification\test_logistics_forward.py"
 call :create_py_file "%ROOT%\tests\unit\models\classification\test_softmax_forward.py"
 call :create_py_file "%ROOT%\tests\unit\models\regression\test_linear_regression_forward.py"
 call :create_py_file "%ROOT%\tests\unit\models\regression\test_polynomial_regression_forward.py"
-call :create_py_file "%ROOT%\tests\unit\optimizers\test_grandient_decent_update.py"
+call :create_py_file "%ROOT%\tests\unit\optimizers\test_gradient_decent_update.py"
 call :create_py_file "%ROOT%\tests\unit\optimizers\test_learning_rate_effect.py"
 call :create_py_file "%ROOT%\tests\unit\optimizers\test_sgd_behaviour.py"
 call :create_py_file "%ROOT%\tests\unit\preprocessing\test_missing_values.py"
-call :create_py_file "%ROOT%\tests\unit\preprocessing\test_normailzation.py"
+call :create_py_file "%ROOT%\tests\unit\preprocessing\test_normalization.py"
 call :create_py_file "%ROOT%\tests\unit\preprocessing\test_scaling.py"
+
+REM Setup file (with header) generalized body
+call :create_setup_py_file "%ROOT%\setup.py"
 
 REM Non-Python files (empty)
 call :create_file "%ROOT%\docs\design_decisions.md"
-call :create_file "%ROOT%\docs\math_derivations.md"
+call :create_file "%ROOT%\docs\maths_derivations.md"
 
 call :create_file "%ROOT%\logs\ml_pipeline.log"
 
 call :create_file "%ROOT%\tests\test_contracts.md"
-call :create_file "%ROOT%\tests\fixtures\linear_seperate_data.md"
+call :create_file "%ROOT%\tests\fixtures\linear_separate_data.md"
 call :create_file "%ROOT%\tests\fixtures\non_linear_data.md"
 call :create_file "%ROOT%\tests\fixtures\toy_datasets.md"
 
@@ -206,7 +203,13 @@ call :create_file "%ROOT%\README.md"
 call :create_file "%ROOT%\LICENSE"
 
 echo Folder structure created (existing files and folders were preserved).
+goto :main
+
+:main
+REM all calls go here
 goto :eof
+
+REM ------------- functions below -------------
 
 REM -------------------------------------------
 REM Create folders if does not exist
@@ -231,6 +234,7 @@ exit /b
 REM -------------------------------------------
 REM Create python file with GPL header
 REM -------------------------------------------
+
 :create_py_file
 if exist "%~1" exit /b
 
@@ -260,7 +264,7 @@ echo #
 echo # SPDX-License-Identifier: GPL-3.0-or-later
 echo #
 echo # Machine Learning Pipeline ^(No Frameworks^) - Implement regression and classification manually
-echo # Skills: math, optimization, algorithms
+echo # Skills: maths, optimization, algorithms
 echo #
 echo # Author: Developer Jarvis ^(Pen Name^)
 echo # Contact: https://github.com/DeveloperJarvis
@@ -274,6 +278,88 @@ echo.
 echo # --------------------------------------------------
 echo # imports
 echo # --------------------------------------------------
+echo.
+) > "%FILEPATH%"
+
+exit /b
+
+
+REM -------------------------------------------
+REM Create setup python file with GPL header
+REM -------------------------------------------
+
+:create_setup_py_file
+if exist "%~1" exit /b
+
+set FILEPATH=%~1
+set FILENAME=%~n1
+
+(
+echo # --------------------------------------------------
+echo # -*- Python -*- Compatibility Header
+echo #
+echo # Copyright ^(C^) 2023 Developer Jarvis ^(Pen Name^)
+echo #
+echo # This file is part of the Machine Learning Pipeline ^(No Frameworks^) Library. This library is free
+echo # software; you can redistribute it and/or modify it under the
+echo # terms of the GNU General Public License as published by the
+echo # Free Software Foundation; either version 3, or ^(at your option^)
+echo # any later version.
+echo #
+echo # This program is distributed in the hope that it will be useful,
+echo # but WITHOUT ANY WARRANTY; without even the implied warranty of
+echo # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+echo # GNU General Public License for more details.
+echo #
+echo # You should have received a copy of the GNU General Public License
+echo # along with this program. If not, see ^<https://www.gnu.org/licenses/^>.
+echo #
+echo # SPDX-License-Identifier: GPL-3.0-or-later
+echo #
+echo # Machine Learning Pipeline ^(No Frameworks^) - Implement regression and classification manually
+echo # Skills: maths, optimization, algorithms
+echo #
+echo # Author: Developer Jarvis ^(Pen Name^)
+echo # Contact: https://github.com/DeveloperJarvis
+echo #
+echo # --------------------------------------------------
+echo.
+echo # --------------------------------------------------
+echo # %FILENAME%% MODULE
+echo # --------------------------------------------------
+echo.
+echo # --------------------------------------------------
+echo # imports
+echo # --------------------------------------------------
+echo from setuptools import setup, find_packages
+echo.
+echo.
+echo setup^(
+echo     name="machine_learning_pipeline_no_frameworks",
+echo     version="0.1.0",
+echo     description="Pure Python ML pipeline for classification and regression",
+echo     author="Developer Jarvis",
+echo     author_email="developerjarvis@github.com",
+echo     license="GPL-3.0-or-later",
+echo     packages=find_packages^(
+echo         exclude=^("tests*", "logs*",^)
+echo     ^),
+echo     python_requires=">=3.9",
+echo     install_requires=[],
+echo     extras_require={
+echo         "dev": [
+echo             "pytest",
+echo             "black",
+echo             "flake8",
+echo             "mypy",
+echo         ]
+echo     },
+echo     classifiers=[
+echo         "Programming Language :: Python :: 3",
+echo         "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
+echo         "Operating System :: OS Independent",
+echo     ],
+echo ^)
 echo.
 ) > "%FILEPATH%"
 
